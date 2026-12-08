@@ -20,6 +20,8 @@ function S(fm, template) {
 }
 
 const join = (...parts) => parts.filter(Boolean).join(' ');
+// Lower-case the first letter only, so names like CoinGecko keep their capitals.
+const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 export function deterministicBrief(report) {
   const fm = factMap(report);
@@ -29,13 +31,13 @@ export function deterministicBrief(report) {
   const strengths = report.flags.filter((f) => f.kind === 'strength');
   const sections = [];
 
-  const top = risks.slice(0, 3).map((f) => f.title.toLowerCase());
+  const top = risks.slice(0, 3).map((f) => lc(f.title));
   sections.push({
     title: 'Bottom line',
     text: join(
       `${t.name}${t.symbol && t.symbol.toLowerCase() !== String(t.name).toLowerCase() ? ` (${t.symbol})` : ''} scores ${report.score}/100: ${report.verdict.toLowerCase()}.`,
       top.length ? `The main concerns: ${top.join('; ')}.` : 'No major red flags were found in the data checked.',
-      strengths.length ? `In its favour: ${strengths.slice(0, 3).map((f) => f.title.toLowerCase()).join('; ')}.` : null,
+      strengths.length ? `In its favour: ${strengths.slice(0, 3).map((f) => lc(f.title)).join('; ')}.` : null,
     ),
   });
 
