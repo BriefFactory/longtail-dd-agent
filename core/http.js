@@ -80,10 +80,12 @@ export async function fetchJson(ledger, req, { fetchImpl = globalThis.fetch, ret
       });
       if (res.status === 429 || res.status >= 500) {
         const ra = Number(res.headers?.get?.('retry-after'));
-        const backoff = Number.isFinite(ra) && ra > 0 ? ra * 1000 : 1500 * 2 ** attempt;
+        // 429s on the public tier clear within the rate window, so back off harder for them.
+        const base = res.status === 429 ? 4000 : 1500;
+        const backoff = Number.isFinite(ra) && ra > 0 ? ra * 1000 : base * 2 ** attempt;
         lastErr = new Error(`HTTP ${res.status} from ${host}`);
         attempt += 1;
-        if (attempt <= retries) await sleep(Math.min(backoff, 15_000));
+        if (attempt <= retries) await sleep(Math.min(backoff, 30_000));
         continue;
       }
       const text = await res.text();
