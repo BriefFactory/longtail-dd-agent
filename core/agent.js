@@ -311,7 +311,7 @@ export async function runDueDiligence(query, opts = {}) {
           facts.set('candle_volatility_pct', { label: `Typical ${label} move (1 st. dev.)`, value: sd * 100, fmt: 'pct', call: O, path: 'data.attributes.ohlcv_list', derivation: 'standard deviation of log close-to-close returns' });
         }
       }
-      trace({ step: 'history', status: 'done', text: `${candles.length} ${label} candles; window change ${facts.get('window_change_pct')?.display ?? 'n/a'}.`, calls: [O] });
+      trace({ step: 'history', status: 'done', text: `${young ? `Pool is only ${main.ageHours.toFixed(1)}h old, so switched to 5-minute candles: ` : ''}${candles.length} ${label} candles; window change ${facts.get('window_change_pct')?.display ?? 'n/a'}.`, calls: [O] });
     } catch (e) {
       notes.push(`Price history unavailable: ${e.message}`);
       trace({ step: 'history', status: 'warn', text: `Price history unavailable (${e.message}).` });
