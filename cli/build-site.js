@@ -19,7 +19,9 @@ writeFileSync(join(out, '.nojekyll'), '');
 const local = join(root, 'site-data', 'feed', 'latest.json');
 if (scout) {
   loadEnv();
-  const { runScout } = await import('../core/index.js');
+  const { runScout, setPacing } = await import('../core/index.js');
+  // CI runners share IPs, so stay well inside GeckoTerminal's public limit of 30 calls a minute.
+  setPacing('api.geckoterminal.com', 2200);
   try {
     const feed = await runScout({ ...agentOptions({ useLlm: false }), limit: 10, onStep: (s) => s.status !== 'run' && console.log(`${s.status === 'done' ? '✓' : '!'} ${s.text}`) });
     writeFileSync(join(out, 'feed', 'latest.json'), JSON.stringify(feed));

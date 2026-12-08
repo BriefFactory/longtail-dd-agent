@@ -31,6 +31,11 @@ export class Ledger {
 const lastCallAt = new Map();
 const MIN_GAP_MS = { 'api.geckoterminal.com': 350, 'api.coingecko.com': 1200 };
 
+/** Change the minimum gap between calls to a host (batch jobs use ~2.1s for GeckoTerminal's 30/min). */
+export function setPacing(host, ms) {
+  MIN_GAP_MS[host] = ms;
+}
+
 async function pace(host) {
   const gap = MIN_GAP_MS[host] ?? 150;
   const last = lastCallAt.get(host) ?? 0;

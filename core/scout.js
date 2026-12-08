@@ -108,8 +108,9 @@ export async function runScout(opts = {}) {
     const ev = evaluate(facts, { token });
     // Every pool here is new, so youth alone is not a reason to drop it.
     const blockers = ev.flags.filter((f) => f.kind === 'risk' && f.id !== 'brand_new' && (f.severity === 'critical' || f.severity === 'high'));
-    const pass = blockers.length === 0 && facts.has('mint_authority');
-    results.push({ token, pass, score: ev.score, verdict: ev.verdict, reasons: (pass ? ev.flags.filter((f) => f.kind !== 'risk') : blockers).map((f) => ({ id: f.id, title: f.title, text: f.text, severity: f.severity })), facts: facts.list(), calls });
+    // Passing needs both on-chain authorities and CoinGecko holder data; missing data is never a pass.
+    const pass = blockers.length === 0 && facts.has('mint_authority') && facts.has('top10_pct');
+    results.push({ token, pass, score: ev.score, verdict: ev.verdict, reasons: (pass ? ev.flags.filter((f) => f.kind !== 'risk') : blockers.length ? blockers : [{ id: 'insufficient_data', title: 'Not enough data yet to clear it', text: 'Holder or on-chain data was unavailable on this run.', severity: 'medium' }]).map((f) => ({ id: f.id, title: f.title, text: f.text, severity: f.severity })), facts: facts.list(), calls });
     trace({ step: 'screen', status: pass ? 'done' : 'warn', text: `${token.symbol}: ${pass ? 'passed' : `dropped (${blockers.map((b) => b.title.toLowerCase()).join('; ') || 'no on-chain data'})`}`, calls });
   }
   results.sort((x, y) => Number(y.pass) - Number(x.pass) || y.score - x.score);

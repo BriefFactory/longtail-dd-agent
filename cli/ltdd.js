@@ -5,7 +5,7 @@
 //   ltdd wallet <address>
 import { writeFileSync } from 'node:fs';
 import { loadEnv, agentOptions } from './env.js';
-import { runDueDiligence, runScout, runWalletScan, toMarkdown, fillText, evidenceHash } from '../core/index.js';
+import { runDueDiligence, runScout, runWalletScan, toMarkdown, fillText, evidenceHash, setPacing } from '../core/index.js';
 
 loadEnv();
 const args = process.argv.slice(2);
@@ -40,6 +40,7 @@ if (!cmd || cmd === '--help' || cmd === '-h') {
 
 try {
   if (cmd === 'scout') {
+    setPacing('api.geckoterminal.com', 2100);
     const feed = await runScout({ ...opts, limit });
     if (jsonOut) writeFileSync(jsonOut, JSON.stringify(feed, null, 2));
     console.log(bold(`\nNew-pool scout · ${feed.generatedAt} · ${feed.passed}/${feed.screened} passed\n`));
