@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Long Tail DD · Due-diligence agent for Solana tokens</title>
+  <meta name="description" content="Paste any Solana token. Get a cited risk and opportunity brief where every number links to the exact CoinGecko API call behind it." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Long Tail DD home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="8" fill="#10151c" stroke="url(#lg)" stroke-width="2"/><path d="M8 22 L13 15 L17 18 L24 9" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="2.2" fill="#14F195"/></svg>
+        <span>Long Tail <b>DD</b></span>
+      </a>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-view="analyze" role="tab">Analyze</button>
+        <button class="tab" data-view="scout" role="tab">Launch scout <span class="live-dot" title="Updated hourly by the agent"></span></button>
+        <button class="tab" data-view="how" role="tab">How it works</button>
+      </nav>
+      <div class="top-actions">
+        <button class="ghost small" id="settingsBtn" title="API key and RPC settings">Settings</button>
+        <a class="ghost small" href="https://github.com/mjg56621/longtail-dd-agent" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ANALYZE -->
+    <section class="view" id="view-analyze">
+      <div class="hero wrap">
+        <h1>Due diligence on any Solana token, <span class="grad">with receipts.</span></h1>
+        <p class="lede">Paste a mint address or type a symbol. The agent pulls CoinGecko onchain data, reads the mint straight from Solana, cross-checks the two, and writes a brief where <b>every number links to the API call it came from.</b></p>
+        <form id="searchForm" class="search" autocomplete="off">
+          <input id="q" name="q" placeholder="Mint address or symbol, e.g. JUP or DezXAZ8z7Pnrn…" spellcheck="false" aria-label="Token mint or symbol" />
+          <button type="submit" class="primary" id="goBtn">Analyze</button>
+        </form>
+        <div class="chips" id="examples">
+          <span class="muted">Try:</span>
+          <button class="chip" data-q="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+          <button class="chip" data-q="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+          <button class="chip" data-q="2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo">PYUSD <small>Token-2022</small></button>
+          <button class="chip" data-q="WIF">WIF <small>by symbol</small></button>
+          <button class="chip hot" id="freshChip" hidden>Fresh launch</button>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div id="error" class="alert" hidden></div>
+        <div id="tracePanel" class="card trace" hidden>
+          <div class="card-h"><h3>Agent run</h3><span class="muted small" id="traceMeta"></span></div>
+          <ol id="trace"></ol>
+        </div>
+        <div id="report" hidden></div>
+      </div>
+    </section>
+
+    <!-- SCOUT -->
+    <section class="view" id="view-scout" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Launch scout</h2>
+            <p class="muted">Every hour the agent pulls trending and newly created Solana pools from CoinGecko, keeps tokens launched this week with real liquidity, runs each through the rulebook and on-chain checks, and publishes what passed and why the rest were dropped. It runs on a GitHub Actions schedule, with no server and no paid API.</p>
+          </div>
+          <button class="primary" id="scoutRun">Run it now in your browser</button>
+        </div>
+        <div id="scoutMeta" class="muted small"></div>
+        <div id="scoutTrace" class="trace-inline"></div>
+        <div id="scoutList" class="scout-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section class="view" id="view-how" hidden>
+      <div class="wrap prose">
+        <h2>How it works</h2>
+        <p>The agent is plain JavaScript that runs the same way in this page, in the CLI, inside an MCP server, and in the hourly GitHub Action. It needs no API key and no paid model.</p>
+        <img src="architecture.svg" alt="Architecture: resolver, CoinGecko onchain client, Solana RPC client, ledger, fact table, rulebook, writers and grounding check" class="diagram" />
+        <h3>Grounding guarantees</h3>
+        <ul>
+          <li><b>Ledger.</b> Every HTTP call is recorded with its URL or RPC body, status, latency and timestamp.</li>
+          <li><b>Fact table.</b> Every number is a fact that names its ledger call and the JSON path inside the response. Click any number in a brief to see the evidence and re-fetch it.</li>
+          <li><b>Rules, not vibes.</b> Red flags come from an explicit rulebook (listed below) that can only reference facts.</li>
+          <li><b>Grounding check.</b> The optional LLM writer can only cite facts through placeholders. Any draft containing a number that isn't in the fact table is rejected, and the deterministic writer takes over.</li>
+          <li><b>Cross-source check.</b> CoinGecko's mint authority, freeze authority and supply are compared with the live Solana mint account.</li>
+          <li><b>Attestation.</b> A SHA-256 hash of the evidence can be written to Solana with the Memo program, so anyone can later prove what the brief was based on.</li>
+        </ul>
+        <h3>The rulebook</h3>
+        <div id="rulebook" class="rulebook"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-h"><h3 id="drawerTitle">Evidence</h3><button class="ghost small" id="drawerClose" aria-label="Close">✕</button></div>
+    <div id="drawerBody"></div>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <dialog id="modal"><div id="modalBody"></div><form method="dialog" class="modal-actions"><button class="ghost">Close</button></form></dialog>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> (onchain data via <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>) and Solana RPC.</span>
+      <span class="muted">Built for the Long Tail hackathon · Not financial advice</span>
+    </div>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

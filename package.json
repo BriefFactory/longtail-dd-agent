@@ -1,0 +1,18 @@
+{
+  "name": "longtail-dd-agent",
+  "version": "1.0.0",
+  "description": "Due-diligence agent for long-tail Solana tokens: every number in the brief links to the exact CoinGecko API call behind it.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "ltdd": "cli/ltdd.js" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dd": "node cli/ltdd.js",
+    "scout": "node cli/ltdd.js scout",
+    "mcp": "node cli/mcp.js",
+    "serve": "node cli/serve.js",
+    "build:site": "node cli/build-site.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": ["solana", "coingecko", "geckoterminal", "ai-agent", "due-diligence", "mcp"]
+}

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d6877"/></marker>
+    <style>
+      .box{fill:#121820;stroke:#2c3746;stroke-width:1.5}
+      .t{fill:#e7edf4;font-size:17px;font-weight:600}
+      .s{fill:#8b97a6;font-size:13px}
+      .m{fill:#8b97a6;font-size:12px;font-family:'JetBrains Mono',Menlo,monospace}
+      .ln{stroke:#5d6877;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .lbl{fill:#5d6877;font-size:12px}
+    </style>
+  </defs>
+  <rect width="1200" height="640" fill="#0d1117"/>
+  <text x="40" y="48" fill="#e7edf4" font-size="24" font-weight="700">Long Tail DD: architecture</text>
+  <text x="40" y="74" class="s">One dependency-free engine (core/) runs in the browser, the CLI, the MCP server and the hourly GitHub Action.</text>
+
+  <!-- entry points -->
+  <g>
+    <rect x="40" y="110" width="200" height="300" rx="14" class="box"/>
+    <text x="60" y="140" class="t">Entry points</text>
+    <text x="60" y="172" class="s">• Web app (GitHub Pages)</text>
+    <text x="60" y="198" class="s">• CLI: ltdd &lt;token&gt;</text>
+    <text x="60" y="224" class="s">• MCP server (Claude,</text>
+    <text x="72" y="244" class="s">Cursor, agent kits)</text>
+    <text x="60" y="270" class="s">• Launch scout cron</text>
+    <text x="72" y="290" class="s">(GitHub Actions, hourly)</text>
+    <text x="60" y="316" class="s">• Wallet risk scan</text>
+    <text x="60" y="360" class="m">mint | symbol | wallet</text>
+  </g>
+
+  <!-- agent -->
+  <g>
+    <rect x="290" y="110" width="330" height="300" rx="14" class="box" stroke="url(#sol)" stroke-width="2"/>
+    <text x="310" y="140" class="t">Agent planner (core/agent.js)</text>
+    <text x="310" y="170" class="s">1  Resolve symbol → mint (clone-aware)</text>
+    <text x="310" y="194" class="s">2  Market: price, liquidity, top pools</text>
+    <text x="310" y="218" class="s">3  Holders + security fields</text>
+    <text x="310" y="242" class="s">4  Read mint account on Solana</text>
+    <text x="310" y="266" class="s">5  Cross-check CoinGecko vs chain</text>
+    <text x="310" y="290" class="s">6  Adaptive candles (5m if pool &lt; 48h)</text>
+    <text x="310" y="314" class="s">7  Order flow from recent trades</text>
+    <text x="310" y="338" class="s">8  CoinGecko profile if listed</text>
+    <text x="310" y="362" class="s">9  Score with rulebook → write brief</text>
+    <text x="310" y="392" class="m">emits a live trace of every step</text>
+  </g>
+
+  <!-- data sources -->
+  <g>
+    <rect x="680" y="110" width="230" height="140" rx="14" class="box" stroke="#8dc63f"/>
+    <text x="700" y="140" class="t" fill="#8dc63f">CoinGecko API</text>
+    <text x="700" y="166" class="m">onchain: tokens, info, pools,</text>
+    <text x="700" y="184" class="m">ohlcv, trades, search,</text>
+    <text x="700" y="202" class="m">new_pools, trending_pools</text>
+    <text x="700" y="220" class="m">coins/{id}  (+top_holders w/ key)</text>
+    <text x="700" y="238" class="s">keyless or COINGECKO_API_KEY</text>
+    <rect x="680" y="270" width="230" height="140" rx="14" class="box" stroke="#9945FF"/>
+    <text x="700" y="300" class="t" fill="#c9a5ff">Solana</text>
+    <text x="700" y="326" class="m">getAccountInfo (jsonParsed)</text>
+    <text x="700" y="344" class="m">authorities, supply,</text>
+    <text x="700" y="362" class="m">Token-2022 extensions</text>
+    <text x="700" y="380" class="m">getTokenAccountsByOwner</text>
+    <text x="700" y="398" class="m">Memo program (attest)</text>
+  </g>
+
+  <!-- ledger -->
+  <g>
+    <rect x="960" y="110" width="200" height="300" rx="14" class="box"/>
+    <text x="980" y="140" class="t">Evidence ledger</text>
+    <text x="980" y="168" class="s">Every request:</text>
+    <text x="980" y="192" class="m">C1 GET …/tokens/X</text>
+    <text x="980" y="210" class="m">C2 GET …/info</text>
+    <text x="980" y="228" class="m">C3 POST getAccountInfo</text>
+    <text x="980" y="246" class="m">… status, ms, time</text>
+    <text x="980" y="282" class="t">Fact table</text>
+    <text x="980" y="308" class="m">F7 liquidity_usd</text>
+    <text x="980" y="326" class="m"> = $1.30M</text>
+    <text x="980" y="344" class="m"> ← C1 data.attributes</text>
+    <text x="980" y="362" class="m">   .total_reserve_in_usd</text>
+  </g>
+
+  <!-- lower row -->
+  <g>
+    <rect x="290" y="460" width="250" height="140" rx="14" class="box"/>
+    <text x="310" y="490" class="t">Rulebook (core/rules.js)</text>
+    <text x="310" y="516" class="s">35 explicit rules: authorities,</text>
+    <text x="310" y="536" class="s">Token-2022 traps, liquidity,</text>
+    <text x="310" y="556" class="s">holders, age, churn, clones.</text>
+    <text x="310" y="580" class="m">rules cite facts, never numbers</text>
+  </g>
+  <g>
+    <rect x="580" y="460" width="330" height="140" rx="14" class="box"/>
+    <text x="600" y="490" class="t">Writers + grounding check</text>
+    <text x="600" y="516" class="s">Deterministic writer (default), or any</text>
+    <text x="600" y="536" class="s">OpenAI-compatible LLM (e.g. local Ollama).</text>
+    <text x="600" y="556" class="s">LLM must use {fact} placeholders; drafts</text>
+    <text x="600" y="576" class="s">with an unsourced number are rejected.</text>
+  </g>
+  <g>
+    <rect x="960" y="460" width="200" height="140" rx="14" class="box"/>
+    <text x="980" y="490" class="t">Outputs</text>
+    <text x="980" y="516" class="s">Cited brief (HTML/MD)</text>
+    <text x="980" y="540" class="s">JSON with full ledger</text>
+    <text x="980" y="564" class="s">SHA-256 evidence hash</text>
+    <text x="980" y="588" class="s">→ Solana Memo attestation</text>
+  </g>
+
+  <!-- arrows -->
+  <path d="M240 260 H284" class="ln"/>
+  <path d="M620 180 H674" class="ln"/>
+  <path d="M620 340 H674" class="ln"/>
+  <path d="M910 180 H954" class="ln"/>
+  <path d="M910 340 H954" class="ln"/>
+  <path d="M455 410 V454" class="ln"/>
+  <path d="M1060 410 V430 H745 V454" class="ln"/>
+  <path d="M540 530 H574" class="ln"/>
+  <path d="M910 530 H954" class="ln"/>
+  <text x="642" y="172" class="lbl">REST</text>
+  <text x="640" y="332" class="lbl">RPC</text>
+</svg>
