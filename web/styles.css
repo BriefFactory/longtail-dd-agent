@@ -78,6 +78,7 @@ button { font: inherit; }
 
 /* trace */
 .trace { margin-bottom: 20px; }
+.trace .card-h { cursor: pointer; margin-bottom: 10px; }
 .trace ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .trace li, .trace-inline .row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; font-size: 13.5px; padding: 6px 8px; border-radius: 8px; animation: fadein .25s ease; }
 .trace li .ic, .trace-inline .ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; margin-top: 1px; }

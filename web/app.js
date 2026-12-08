@@ -245,7 +245,6 @@ function renderReport(r) {
       ${r.notes.length ? `<p class="muted small">Notes: ${esc(r.notes.join(' · '))}</p>` : ''}
     </div>`;
   $('#report').hidden = false;
-  $('#tracePanel').classList.add('collapsed');
   $('#tracePanel .card-h').onclick = () => $('#tracePanel').classList.toggle('collapsed');
 
   evidenceHash(r).then((h) => ($('#attestBox').innerHTML = `Evidence hash (SHA-256 of every fact and call): <span style="color:var(--text)">${h}</span>`));
