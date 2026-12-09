@@ -4,7 +4,7 @@
 
 **A due-diligence agent for long-tail Solana tokens. Every number in its brief links to the exact CoinGecko API call behind it.**
 
-[**Live app**](https://mjg56621.github.io/longtail-dd-agent/) · [Demo video](docs/demo.mp4) · [Launch scout feed](https://mjg56621.github.io/longtail-dd-agent/?view=scout) · [How it works](#architecture)
+[**Live app**](https://brieffactory.github.io/longtail-dd-agent/) · [Demo video](docs/demo.mp4) · [Launch scout feed](https://brieffactory.github.io/longtail-dd-agent/?view=scout) · [How it works](#architecture)
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana**, AI Agents track.
 
@@ -77,10 +77,10 @@ One dependency-free ES-module engine (`core/`) runs unchanged in four places: th
 
 ## Run it
 
-**Web:** open the [live app](https://mjg56621.github.io/longtail-dd-agent/). To run it locally (Node 18+, no install step):
+**Web:** open the [live app](https://brieffactory.github.io/longtail-dd-agent/). To run it locally (Node 18+, no install step):
 
 ```bash
-git clone https://github.com/mjg56621/longtail-dd-agent && cd longtail-dd-agent
+git clone https://github.com/BriefFactory/longtail-dd-agent && cd longtail-dd-agent
 npm run serve            # http://localhost:5173
 ```
 
